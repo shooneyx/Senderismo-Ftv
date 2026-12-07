@@ -1,0 +1,157 @@
+
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explora las rutas de senderismo de Fuerteventura en el mapa">
+  <title>Rutas Ftv</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="./css/rutas.css">
+</head>
+
+<body class="routes-page">
+  <nav class="navbar navbar-expand-lg home-nav">
+    <div class="container-fluid px-lg-5">
+      <a class="navbar-brand brand" href="index.html">
+        <span>Senderismo<br>Fuerteventura</span>
+      </a>
+
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal" aria-controls="menuPrincipal" aria-expanded="false" aria-label="Abrir menú">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="menuPrincipal">
+        <ul class="navbar-nav mx-auto">
+          <li class="nav-item">
+            <a class="nav-link" href="index.html">Home</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link active" href="rutas.html">Rutas</a>
+          </li>
+        </ul>
+        <a class="btn btn-login" href="#" aria-label="Iniciar sesión">Login</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="routes-layout">
+    <section class="map-area" aria-label="Mapa de rutas">
+      <div id="mapaRutas"></div>
+
+      <!-- LISTADO DE RUTAS -->
+      <aside class="routes-sidebar" id="panelRutas">
+        <div class="sidebar-title">
+          <div>
+            <p class="eyebrow text-sage">Fuerteventura</p>
+            <h1>Explora las rutas</h1>
+          </div>
+
+          <button id="cerrarLista" class="close-panel"
+            type="button" aria-label="Cerrar lista">×</button>
+        </div>
+
+        <div class="route-list" id="listaRutas">
+
+          <!-- RUTA 1 -->
+          <button class="route-list-item active" data-route="estancos">
+            <span class="route-color color-one"></span>
+            <span>
+              <strong>Cuevas de Los Estancos</strong>
+              <small>Fácil · Circular</small>
+              <small>0,58 km · 15 m de desnivel</small>
+            </span>
+            <span>›</span>
+          </button>
+
+          <!-- RUTA 2 -->
+          <button class="route-list-item" data-route="sargenta">
+            <span class="route-color color-two"></span>
+            <span>
+              <strong>Degollada de la Sargenta</strong>
+              <small>Moderada · Lineal</small>
+              <small>27 km · 483 m de desnivel</small>
+            </span>
+            <span>›</span>
+          </button>
+
+          <!-- RUTA 3 -->
+          <button class="route-list-item" data-route="time">
+            <span class="route-color color-three"></span>
+            <span>
+              <strong>El Time</strong>
+              <small>Moderada · Circular</small>
+              <small>10,56 km · 356 m de desnivel</small>
+            </span>
+            <span>›</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- DETALLE DE LA RUTA -->
+      <aside class="route-detail detail-hidden" id="detalleRuta">
+        <div class="detail-topline">
+          <span>Detalle de la ruta</span>
+          <button id="cerrarDetalle" type="button"
+            aria-label="Volver a las rutas">×</button>
+        </div>
+
+        <div class="detail-image" id="imagenDetalle"></div>
+
+        <h2 id="tituloDetalle">Cuevas de Los Estancos</h2>
+        <div class="detail-tags">
+          <span id="tipoDetalle">Circular</span>
+          <span id="distanciaDetalle">0,58 km</span>
+          <span id="desnivelDetalle">15 m de desnivel</span>
+          <span id="dificultadDetalle">Fácil</span>
+        </div>
+
+        <p id="descripcionDetalle">
+          Recorrido por el entorno de las Cuevas de Los Estancos.
+        </p>
+
+        <h3>Puntos de interés</h3>
+        <ol class="poi-list" id="puntosDetalle"></ol>
+
+        <div class="elevation-placeholder">
+          <strong>Perfil de desnivel</strong>
+          <span>Perfil gráfico pendiente de validar con un track GPS</span>
+          <svg viewBox="0 0 300 48" role="img"
+            aria-label="Perfil de desnivel orientativo">
+            <path d="M0 39 C25 30 35 33 55 24 S90 35 112 22 S150 30 172 18 S205 31 230 19 S270 27 300 10 L300 48 L0 48Z"/>
+          </svg>
+        </div>
+
+        <a id="verRecorrido" class="btn btn-sage w-100" href="#mapaRutas">
+          Ver recorrido completo
+        </a>
+      </aside>
+
+      <!-- BOTÓN PARA VOLVER A LAS RUTAS EN MÓVIL -->
+      <button id="mostrarRutas" class="show-routes-button hidden" type="button">
+        Ver rutas
+      </button>
+
+      <!-- CONTROLES DEL MAPA -->
+      <div class="map-controls">
+        <button id="capaCalles" class="active" type="button">Mapa</button>
+        <button id="capaSatelite" type="button">Satélite</button>
+        <button id="miUbicacion" class="gps-button d-none"
+          type="button" title="Mostrar mi ubicación">◎</button>
+      </div>
+
+      <div class="map-legend">
+        <span class="legend-dot color-one"></span> Estancos
+        <span class="legend-dot color-two"></span> Sargenta
+        <span class="legend-dot color-three"></span> El Time
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="js/rutas.js"></script>
+</body>
+</html>

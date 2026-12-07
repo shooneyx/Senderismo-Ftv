@@ -1,0 +1,283 @@
+
+:root {
+  --sage: #a9bea8;
+  --sage-dark: #66866d;
+  --sage-deep: #45664e;
+  --cream: #f4f1e8;
+  --paper: #fffefa;
+  --ink: #28332b;
+  --muted: #758078;
+  --line: #dce4da;
+  --shadow: 0 10px 30px rgba(37,54,40,.10);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "DM Sans", sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+/* HOME: CABECERA Y HERO */
+.home-nav {
+  position: absolute;
+  z-index: 5;
+  top: 0;
+  width: 100%;
+  background: rgba(72,97,77,.26);
+}
+
+.brand {
+  color: white !important;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.05;
+}
+
+.brand img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+}
+
+.home-nav .nav-link {
+  color: white !important;
+  font-weight: 600;
+}
+
+.btn-login {
+  background: var(--sage);
+  color: white;
+  border-radius: 20px;
+  padding: 7px 25px;
+}
+
+.home-hero {
+  min-height: 570px;
+  display: flex;
+  align-items: center;
+  background:
+    linear-gradient(90deg, rgba(18,31,23,.50), rgba(18,31,23,.05)),
+    url("https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=2200&q=90") center 48% / cover;
+  color: white;
+}
+
+.hero-search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 660px;
+  border: 1px solid rgba(255,255,255,.65);
+  border-radius: 30px;
+  background: rgba(255,255,255,.18);
+  backdrop-filter: blur(8px);
+  padding: 7px 9px 7px 20px;
+}
+
+.hero-search input {
+  background: transparent;
+  border: 0;
+  outline: 0;
+  color: white;
+  flex: 1;
+  min-width: 0;
+}
+
+.hero-search input::placeholder {
+  color: #fff;
+}
+
+.hero-search button {
+  border: 0;
+  background: var(--sage-dark);
+  color: white;
+  border-radius: 24px;
+  padding: 10px 22px;
+}
+
+.hero-content {
+  padding-top: 55px;
+}
+
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: .13em;
+  font-size: .72rem;
+  font-weight: 800;
+  margin: 0 0 8px;
+}
+
+.hero-content .eyebrow {
+  display: none;
+}
+
+.home-hero h1 {
+  font-size: clamp(2.4rem, 5vw, 4.2rem);
+  font-weight: 800;
+  letter-spacing: -.04em;
+  margin-bottom: 28px;
+}
+
+.hero-search {
+  max-width: 660px;
+  border: 1px solid rgba(255,255,255,.65);
+  border-radius: 30px;
+  background: rgba(255,255,255,.18);
+  backdrop-filter: blur(8px);
+  padding: 7px 9px 7px 20px;
+}
+
+.hero-search input {
+  background: transparent;
+  border: 0;
+  outline: 0;
+  color: white;
+}
+
+.hero-search input::placeholder {
+  color: #fff;
+}
+
+.hero-search button {
+  border: 0;
+  background: var(--sage-dark);
+  color: white;
+  border-radius: 24px;
+  padding: 10px 22px;
+}
+
+/* HOME: LISTADO DE RUTAS */
+.section-heading {
+  margin-bottom: 28px;
+}
+
+.section-heading h2 {
+  font-size: 1.65rem;
+  font-weight: 800;
+  letter-spacing: -.03em;
+}
+
+.text-sage {
+  color: var(--sage-dark);
+}
+
+.section-subtitle {
+  color: var(--muted);
+  margin: 7px 0 0;
+}
+
+.home-route-card {
+  display: block;
+  height: 100%;
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  overflow: hidden;
+  background: white;
+  box-shadow: 0 5px 16px rgba(40,60,45,.04);
+  transition: .2s;
+}
+
+.home-route-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow);
+}
+
+.home-route-card > img {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+}
+
+.home-card-body {
+  padding: 19px;
+}
+
+.home-card-body h3 {
+  font-size: 1.15rem;
+  font-weight: 800;
+  margin: 12px 0 7px;
+}
+
+.home-card-body p {
+  color: var(--muted);
+  font-size: .92rem;
+  min-height: 48px;
+}
+
+.difficulty {
+  display: inline-block;
+  border-radius: 20px;
+  padding: 5px 12px;
+  font-size: .72rem;
+  font-weight: 800;
+}
+
+.moderate {
+  background: #f5e9c9;
+  color: #81662d;
+}
+
+.easy {
+  background: #e1eee2;
+  color: #426a4b;
+}
+
+.card-arrow {
+  color: var(--sage-deep);
+  font-size: .86rem;
+  font-weight: 800;
+}
+
+/* FOOTER */
+.site-footer {
+  background: var(--sage);
+  color: white;
+  padding: 38px 0 14px;
+}
+
+.footer-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 30px;
+  max-width: 1000px;
+}
+
+.footer-grid h3 {
+  font-size: .82rem;
+  font-weight: 800;
+  margin-bottom: 14px;
+}
+
+.footer-grid a {
+  display: block;
+  font-size: .82rem;
+  margin: 8px 0;
+  color: white;
+}
+
+.footer-social {
+  display: flex;
+  gap: 16px;
+  font-size: 1.25rem;
+  justify-content: start;
+  align-items: start;
+}
+
+.footer-social svg {
+  color: white;
+}
+
+.footer-credit {
+  text-align: center;
+  font-size: .7rem;
+  opacity: .8;
+  margin-top: 30px;
+}

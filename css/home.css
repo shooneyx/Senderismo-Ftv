@@ -2,7 +2,7 @@
 :root {
   --sage: #a9bea8;
   --sage-dark: #66866d;
-  --sage-deep: #45664e;
+  --sage-deep: #0b3d2e;
   --cream: #f4f1e8;
   --paper: #fffefa;
   --ink: #28332b;
@@ -54,7 +54,7 @@ a {
 }
 
 .btn-login {
-  background: var(--sage);
+  background: var(--sage-deep);
   color: white;
   border-radius: 20px;
   padding: 7px 25px;
@@ -97,7 +97,7 @@ a {
 
 .hero-search button {
   border: 0;
-  background: var(--sage-dark);
+  background: var(--sage-deep) !important;
   color: white;
   border-radius: 24px;
   padding: 10px 22px;
@@ -148,7 +148,7 @@ a {
 
 .hero-search button {
   border: 0;
-  background: var(--sage-dark);
+  background: var(--sage-deep);
   color: white;
   border-radius: 24px;
   padding: 10px 22px;
@@ -166,11 +166,11 @@ a {
 }
 
 .text-sage {
-  color: var(--sage-dark);
+  color: var(--sage-deep);
 }
 
 .section-subtitle {
-  color: var(--muted);
+  color: var(--sage-deep);
   margin: 7px 0 0;
 }
 
@@ -222,7 +222,7 @@ a {
 
 .moderate {
   background: #f5e9c9;
-  color: #81662d;
+  color: #815c0e;
 }
 
 .easy {
@@ -238,7 +238,7 @@ a {
 
 /* FOOTER */
 .site-footer {
-  background: var(--sage);
+  background: var(--sage-deep);
   color: white;
   padding: 38px 0 14px;
 }
@@ -280,4 +280,17 @@ a {
   font-size: .7rem;
   opacity: .8;
   margin-top: 30px;
+}
+
+/* WAII FOCO -> RATON */
+/* Foco visible para navegación con teclado */
+:focus-visible {
+    outline: 3px solid #2563eb;
+    outline-offset: 3px;
+    border-radius: 3px;
+}
+
+/* Evitar eliminar el foco de los elementos */
+:focus:not(:focus-visible) {
+    outline: none;
 }

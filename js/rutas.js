@@ -1,10 +1,7 @@
 
 document.addEventListener("DOMContentLoaded", () => {
 
-  // ==========================================
-  // 1. CONFIGURACIÓN
-  // ==========================================
-
+  // CONFIGURACIÓN DEL MAPA Y API
   const API_URL = "http://localhost:3000/api";
   const INICIO = [28.52365, -13.89290];
 
@@ -28,10 +25,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   capaCalles.addTo(mapa);
 
-  // ==========================================
-  // 2. ELEMENTOS DEL DOM
-  // ==========================================
-
+  // ELEMENTOS DEL DOM QUE CREAMOS POR JS
   const listaRutas = document.getElementById("listaRutas");
   const panelRutas = document.getElementById("panelRutas");
   const detalleRuta = document.getElementById("detalleRuta");
@@ -52,9 +46,10 @@ document.addEventListener("DOMContentLoaded", () => {
   const cerrarDetalle = document.getElementById("cerrarDetalle");
   const mostrarRutas = document.getElementById("mostrarRutas");
 
-  // ==========================================
-  // 3. VARIABLES DEL MAPA
-  // ==========================================
+  // Obtener imagen existente del panel de detalles
+  const imagenDetalle = document.querySelector("#detalleRuta .detail-image");
+
+  // VARIABLES DEL MAPA
 
   let capaRuta = null;
   let marcadoresPOI = L.layerGroup().addTo(mapa);
@@ -63,20 +58,14 @@ document.addEventListener("DOMContentLoaded", () => {
   let circuloUsuario = null;
   let watchId = null;
 
-  // ==========================================
-  // 4. PUNTO DE INICIO OBLIGATORIO
-  // ==========================================
-
+  // PUNTO DE INICIO -> PARQUE TECNOLOGICO
   marcadorInicio = L.marker(INICIO)
     .addTo(mapa)
     .bindPopup(
       "<strong>Inicio obligatorio</strong><br>Parque Tecnológico de Fuerteventura"
     );
 
-  // ==========================================
-  // 5. FORMATO DE DATOS
-  // ==========================================
-
+  // TIPADO DE DATOS
   function formatearDistancia(metros) {
     if (metros >= 1000) {
       return (metros / 1000).toFixed(2).replace(".", ",") + " km";
@@ -96,10 +85,7 @@ document.addEventListener("DOMContentLoaded", () => {
     return `${minutos} min`;
   }
 
-  // ==========================================
-  // 6. CARGAR LAS RUTAS DEL BACKEND
-  // ==========================================
-
+  // CARGAR LAS RUTAS DEL BACKEND (API)
   async function cargarRutas() {
     try {
       const respuesta = await fetch(`${API_URL}/rutas`);
@@ -136,9 +122,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // ==========================================
-  // 7. OBTENER Y DIBUJAR UNA RUTA
-  // ==========================================
+  // FETCH AL LA API Y DIBUJAR LAS RUTAS 
 
   async function seleccionarRuta(id) {
     try {
@@ -162,6 +146,9 @@ document.addEventListener("DOMContentLoaded", () => {
       distanciaDetalle.textContent = "...";
       desnivelDetalle.textContent = "...";
       dificultadDetalle.textContent = "...";
+
+      // Limpiar imagen anterior
+      imagenDetalle.style.backgroundImage = "none";
 
       puntosDetalle.replaceChildren();
 
@@ -197,9 +184,15 @@ document.addEventListener("DOMContentLoaded", () => {
       datos.puntosCoordenadas.slice(1, -1).forEach((coordenada, index) => {
         const [lon, lat] = coordenada;
 
+        const popup = `
+          <div class="popup-ruta">
+            <strong>${datos.puntos[index + 1]}</strong>
+          </div>
+        `;
+
         L.marker([lat, lon])
           .addTo(marcadoresPOI)
-          .bindPopup(`<strong>${datos.puntos[index + 1]}</strong>`);
+          .bindPopup(popup);
       });
 
       // Dibujar GeoJSON con Leaflet
@@ -229,11 +222,20 @@ document.addEventListener("DOMContentLoaded", () => {
         padding: [45, 45]
       });
 
-      // ======================================
-      // 8. ACTUALIZAR INFORMACIÓN
-      // ======================================
+      // ACTUALIZAR INFORMACIÓN EN EL POP-UP
 
       tituloDetalle.textContent = datos.nombre;
+
+      // Mostrar imagen recibida desde server.js
+      if (datos.imagenUrl) {
+        imagenDetalle.style.backgroundImage = `url("${datos.imagenUrl}")`;
+        imagenDetalle.style.backgroundSize = "cover";
+        imagenDetalle.style.backgroundPosition = "center";
+        imagenDetalle.style.display = "block";
+      } else {
+        imagenDetalle.style.backgroundImage = "none";
+      }
+
       tipoDetalle.textContent = datos.tipo;
 
       distanciaDetalle.textContent =
@@ -256,9 +258,7 @@ document.addEventListener("DOMContentLoaded", () => {
           `${formatearDistancia(datos.distancia)} · ${datos.desnivelPositivo} m de desnivel`;
       }
 
-      // ======================================
-      // 9. PUNTOS DE INTERÉS
-      // ======================================
+      // POP-UP -> PUNTOS DE INTERÉS
 
       datos.puntos.forEach((punto) => {
         const elemento = document.createElement("li");
@@ -281,6 +281,8 @@ document.addEventListener("DOMContentLoaded", () => {
       tituloDetalle.textContent = "No se pudo cargar la ruta";
       descripcionDetalle.textContent = error.message;
 
+      imagenDetalle.style.backgroundImage = "none";
+
       distanciaDetalle.textContent = "--";
       desnivelDetalle.textContent = "--";
       tipoDetalle.textContent = "--";
@@ -288,9 +290,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // ==========================================
-  // 10. EVENTOS DE SELECCIÓN DE RUTAS
-  // ==========================================
+  // CUANDO SELECCIONAMOS UNA RUTA
 
   listaRutas.addEventListener("click", (evento) => {
     const boton = evento.target.closest("[data-route]");
@@ -300,9 +300,7 @@ document.addEventListener("DOMContentLoaded", () => {
     seleccionarRuta(boton.dataset.route);
   });
 
-  // ==========================================
-  // 11. CAMBIAR CAPAS DEL MAPA
-  // ==========================================
+  // CAMBIAR CAPAS DEL MAPA
 
   capaCallesBtn.addEventListener("click", () => {
     mapa.removeLayer(capaSatelite);
@@ -320,9 +318,7 @@ document.addEventListener("DOMContentLoaded", () => {
     capaCallesBtn.classList.remove("active");
   });
 
-  // ==========================================
-  // 12. GEOLOCALIZACIÓN DEL USUARIO
-  // ==========================================
+  // GEOLOCALIZACIÓN DEL USUARIO (SI HAY, SINO, NO)
 
   function iniciarGeolocalizacion() {
 
@@ -410,9 +406,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   ubicacionBtn.addEventListener("click", iniciarGeolocalizacion);
 
-  // ==========================================
-  // 13. CONTROLES DE LOS PANELES
-  // ==========================================
+  // CONTROLES DE LOS PANELES
 
   cerrarLista.addEventListener("click", () => {
     panelRutas.classList.add("mobile-hidden");
@@ -430,10 +424,7 @@ document.addEventListener("DOMContentLoaded", () => {
     mostrarRutas.classList.add("hidden");
   });
 
-  // ==========================================
-  // 14. MOSTRAR RECORRIDO COMPLETO
-  // ==========================================
-
+  //MOSTRAR RECORRIDO COMPLETO
   document.getElementById("verRecorrido").addEventListener(
     "click",
     (evento) => {
@@ -447,10 +438,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   );
 
-  // ==========================================
-  // 15. INICIALIZACIÓN
-  // ==========================================
-
+  // INICIALIZACIÓN DE RUTAS
   cargarRutas();
   seleccionarRuta("estancos");
 

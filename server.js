@@ -1,4 +1,3 @@
-
 require("dotenv").config();
 
 const express = require("express");
@@ -71,6 +70,12 @@ const rutas = {
   }
 };
 
+const imagenesRutas = {
+    estancos: "https://admin.discoverpuerto.es/wp-content/uploads/2026/01/Cueva-Los-Estancos234.jpg",
+    sargenta: "https://images.openai.com/static-rsc-4/LxAQkaHiA3-Ss-AYybx1dxC3PChXaOy7zblH2APv3MOjBaLVGpphCZ-CQJTKJAgrPva4DUUN6-JDWrO1V2wqfxIFHzZr3gv1J0ovGf0rdEmLLlWd8anA-uDE5j2L5hz40sKIT-2S0bfsyW-UE31AAbRlGK9ykWnZ1mxC6kjPQcXE-JfCmIs05vdVfKgkeW-I?purpose=fullsize",
+    time: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQdnaXCXmh0hYajNKdKzE4Ic9uuqMoHxh3CW9O0cT3d_CI6Vtm5Z_m8xAXE&s=10"
+};
+
 // Comprobar servidor
 app.get("/api/status", (req, res) => {
   res.json({
@@ -86,8 +91,11 @@ app.get("/api/rutas", (req, res) => {
     nombre: ruta.nombre,
     dificultad: ruta.dificultad,
     tipo: ruta.tipo,
-    puntos: ruta.puntos
-  }));
+    zona: ruta.zona,
+    descripcion: ruta.descripcion,
+    puntos: ruta.puntos,
+    imagenUrl: imagenesRutas[id]
+}));
 
   res.json(resultado);
 });
@@ -213,6 +221,8 @@ app.get("/api/rutas/:id", async (req, res) => {
       dificultad: ruta.dificultad,
       tipo: ruta.tipo,
       puntos: ruta.puntos,
+
+      imagenUrl: imagenesRutas[id],
 
       geojson: datos,
 

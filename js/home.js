@@ -1,4 +1,3 @@
-
 document.addEventListener("DOMContentLoaded", () => {
     const formBusqueda = document.getElementById("formBusqueda");
     const busquedaRuta = document.getElementById("busquedaRuta");

@@ -1,436 +1,461 @@
+
 document.addEventListener("DOMContentLoaded", () => {
-  const START = [28.52365, -13.89290];
-  const MAX_DISTANCE = 30000;
 
-  const routes = {
-    estancos: {
-      name: "Cuevas de Los Estancos",
-      difficulty: "Moderada",
-      type: "Circular",
-      description: "Recorrido por el entorno volcánico de Los Estancos.",
-      pois: [
-        "Parque Tecnológico · Inicio",
-        "Los Estancos",
-        "Cuevas de Los Estancos",
-        "La Caldereta",
-        "Parque Tecnológico · Fin"
-      ],
-      color: "#4f8060",
-      points: [
-        START,
-        [28.5260, -13.8870],
-        [28.5350, -13.8790],
-        [28.5410, -13.8880],
-        [28.5340, -13.9000],
-        START
-      ]
-    },
+  // ==========================================
+  // 1. CONFIGURACIÓN
+  // ==========================================
 
-    sargenta: {
-      name: "Degollada de la Sargenta",
-      difficulty: "Moderada",
-      type: "Circular",
-      description: "Recorrido por el entorno montañoso del Valle de Tetir, con vistas del paisaje rural.",
-      pois: [
-        "Parque Tecnológico · Inicio",
-        "Entorno del Valle de Tetir",
-        "Degollada de la Sargenta",
-        "Parque Tecnológico · Fin"
-      ],
-      color: "#d28a43",
-      points: [
-        START,
-        [28.5160, -13.9000],
-        [28.5070, -13.9120],
-        [28.5180, -13.9200],
-        [28.5300, -13.9100],
-        START
-      ]
-    },
+  const API_URL = "http://localhost:3000/api";
+  const INICIO = [28.52365, -13.89290];
 
-    time: {
-      name: "El Time",
-      difficulty: "Fácil",
-      type: "Circular",
-      description: "Recorrido por el entorno rural de El Time y sus paisajes abiertos.",
-      pois: [
-        "Parque Tecnológico · Inicio",
-        "Entorno de El Time",
-        "Parque Tecnológico · Fin"
-      ],
-      color: "#6688a9",
-      points: [
-        START,
-        [28.5320, -13.8830],
-        [28.5410, -13.8910],
-        [28.5350, -13.9040],
-        START
-      ]
-    }
-  };
+  const mapa = L.map("mapaRutas").setView(INICIO, 13);
 
-  // INICIALIZAR MAPA
-  const map = L.map("mapaRutas", {
-    zoomControl: true
-  }).setView(START, 13);
-
-  // CAPA DE CALLES
-  const streets = L.tileLayer(
+  const capaCalles = L.tileLayer(
     "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
     {
-      maxZoom: 19,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-    }
-  ).addTo(map);
-
-  // CAPA SATÉLITE
-  const satellite = L.tileLayer(
-    "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-    {
-      attribution: "Tiles &copy; Esri"
+      attribution: '&copy; OpenStreetMap contributors',
+      maxZoom: 19
     }
   );
 
-  // DIBUJAR LAS TRES RUTAS
-  const routeLayers = {};
+  const capaSatelite = L.tileLayer(
+    "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+    {
+      attribution: "Tiles &copy; Esri",
+      maxZoom: 19
+    }
+  );
 
-  Object.entries(routes).forEach(([id, route]) => {
-    const line = L.polyline(route.points, {
-      color: route.color,
-      weight: 4,
-      opacity: .8,
-      dashArray: "8 7"
-    }).addTo(map);
+  capaCalles.addTo(mapa);
 
-    routeLayers[id] = line;
-  });
+  // ==========================================
+  // 2. ELEMENTOS DEL DOM
+  // ==========================================
 
-  // MARCADOR DEL PUNTO DE INICIO FIJO
-  L.marker(START)
-    .addTo(map)
-    .bindPopup(
-      "<strong>Parque Tecnológico de Fuerteventura</strong><br>Punto de inicio común"
-    );
-
-  let activeId = "estancos";
-  let userMarker = null;
-  let accuracyCircle = null;
-
-  //HTML
-  const title = document.getElementById("tituloDetalle");
-  const desc = document.getElementById("descripcionDetalle");
-  const pois = document.getElementById("puntosDetalle");
-  const type = document.getElementById("tipoDetalle");
-  const difficulty = document.getElementById("dificultadDetalle");
-
+  const listaRutas = document.getElementById("listaRutas");
   const panelRutas = document.getElementById("panelRutas");
   const detalleRuta = document.getElementById("detalleRuta");
+
+  const tituloDetalle = document.getElementById("tituloDetalle");
+  const tipoDetalle = document.getElementById("tipoDetalle");
+  const distanciaDetalle = document.getElementById("distanciaDetalle");
+  const desnivelDetalle = document.getElementById("desnivelDetalle");
+  const dificultadDetalle = document.getElementById("dificultadDetalle");
+  const descripcionDetalle = document.getElementById("descripcionDetalle");
+  const puntosDetalle = document.getElementById("puntosDetalle");
+
+  const capaCallesBtn = document.getElementById("capaCalles");
+  const capaSateliteBtn = document.getElementById("capaSatelite");
+  const ubicacionBtn = document.getElementById("miUbicacion");
+
+  const cerrarLista = document.getElementById("cerrarLista");
+  const cerrarDetalle = document.getElementById("cerrarDetalle");
   const mostrarRutas = document.getElementById("mostrarRutas");
-  const gpsButton = document.getElementById("miUbicacion");
 
-  const isMobile = window.matchMedia("(max-width: 900px)");
+  // ==========================================
+  // 3. VARIABLES DEL MAPA
+  // ==========================================
 
-  // ENCUADRAR LA RUTA ACTIVA (VISTA POR DEFECTO SIN UBICACIÓN)
-  function fitActiveRoute() {
-    map.fitBounds(routeLayers[activeId].getBounds(), {
-      padding: [35, 35]
-    });
-  }
+  let capaRuta = null;
+  let marcadoresPOI = L.layerGroup().addTo(mapa);
+  let marcadorInicio = null;
+  let marcadorUsuario = null;
+  let circuloUsuario = null;
+  let watchId = null;
 
-  // MOSTRAR LISTA RUTAS
-  function openRouteList() {
-    panelRutas.classList.remove("mobile-hidden");
-    detalleRuta.classList.add("detail-hidden");
-    mostrarRutas.classList.add("hidden");
-  }
+  // ==========================================
+  // 4. PUNTO DE INICIO OBLIGATORIO
+  // ==========================================
 
-  // MOSTRAR DETALLE DE UNA RUTA
-  function openRouteDetail() {
-    detalleRuta.classList.remove("detail-hidden");
-
-    if (isMobile.matches) {
-      panelRutas.classList.add("mobile-hidden");
-    }
-
-    mostrarRutas.classList.add("hidden");
-  }
-
-  // SELECCIONAR UNA RUTA
-  function selectRoute(id, fit = true, showDetail = true) {
-    const route = routes[id];
-
-    if (!route) {
-      return;
-    }
-
-    activeId = id;
-
-    title.textContent = route.name;
-    desc.textContent = route.description;
-    type.textContent = route.type;
-    difficulty.textContent = `Dificultad: ${route.difficulty}`;
-
-    // MOSTRAR PUNTOS DE INTERÉS
-    pois.replaceChildren(
-      ...route.pois.map(point => {
-        const li = document.createElement("li");
-        li.textContent = point;
-        return li;
-      })
+  marcadorInicio = L.marker(INICIO)
+    .addTo(mapa)
+    .bindPopup(
+      "<strong>Inicio obligatorio</strong><br>Parque Tecnológico de Fuerteventura"
     );
 
-    // DESTACAR RUTA SELECCIONADA
-    Object.entries(routeLayers).forEach(([key, layer]) => {
-      layer.setStyle({
-        weight: key === id ? 6 : 3,
-        opacity: key === id ? 1 : .35,
-        dashArray: key === id ? null : "8 7"
+  // ==========================================
+  // 5. FORMATO DE DATOS
+  // ==========================================
+
+  function formatearDistancia(metros) {
+    if (metros >= 1000) {
+      return (metros / 1000).toFixed(2).replace(".", ",") + " km";
+    }
+
+    return Math.round(metros) + " m";
+  }
+
+  function formatearTiempo(segundos) {
+    const horas = Math.floor(segundos / 3600);
+    const minutos = Math.floor((segundos % 3600) / 60);
+
+    if (horas > 0) {
+      return `${horas} h ${minutos} min`;
+    }
+
+    return `${minutos} min`;
+  }
+
+  // ==========================================
+  // 6. CARGAR LAS RUTAS DEL BACKEND
+  // ==========================================
+
+  async function cargarRutas() {
+    try {
+      const respuesta = await fetch(`${API_URL}/rutas`);
+
+      if (!respuesta.ok) {
+        throw new Error(`Error HTTP ${respuesta.status}`);
+      }
+
+      const rutas = await respuesta.json();
+
+      rutas.forEach((ruta) => {
+        const boton = listaRutas.querySelector(
+          `[data-route="${ruta.id}"]`
+        );
+
+        if (!boton) return;
+
+        const nombre = boton.querySelector("strong");
+        const datos = boton.querySelectorAll("small");
+
+        if (nombre) nombre.textContent = ruta.nombre;
+
+        if (datos[0]) {
+          datos[0].textContent = `${ruta.dificultad} · ${ruta.tipo}`;
+        }
+
+        if (datos[1]) {
+          datos[1].textContent = "Calculando recorrido...";
+        }
       });
-    });
 
-    // ACTUALIZAR ELEMENTO SELECCIONADO
-    document.querySelectorAll(".route-list-item").forEach(button => {
-      button.classList.toggle(
-        "active",
-        button.dataset.route === id
-      );
-    });
-
-    // CENTRAR MAPA EN LA RUTA
-    if (fit) {
-      fitActiveRoute();
-    }
-
-    // ACTUALIZAR URL
-    const url = new URL(location.href);
-    url.searchParams.set("ruta", id);
-
-    history.replaceState({}, "", url);
-
-    // ABRIR EL DETALLE SI SE HA SELECCIONADO
-    if (showDetail) {
-      openRouteDetail();
+    } catch (error) {
+      console.error("Error cargando rutas:", error);
     }
   }
 
-  // EVENTOS DEL LISTADO
-  document.querySelectorAll(".route-list-item").forEach(button => {
-    button.addEventListener("click", () => {
-      selectRoute(button.dataset.route);
-    });
-  });
+  // ==========================================
+  // 7. OBTENER Y DIBUJAR UNA RUTA
+  // ==========================================
 
-  // CERRAR LISTA
-  document.getElementById("cerrarLista").addEventListener("click", () => {
-    panelRutas.classList.add("mobile-hidden");
-    mostrarRutas.classList.remove("hidden");
-  });
-
-  // VOLVER A MOSTRAR LISTA
-  mostrarRutas.addEventListener("click", () => {
-    openRouteList();
-  });
-
-  // CERRAR DETALLE Y VOLVER A LAS RUTAS
-  document.getElementById("cerrarDetalle").addEventListener("click", () => {
-    detalleRuta.classList.add("detail-hidden");
-
-    if (isMobile.matches) {
-      panelRutas.classList.remove("mobile-hidden");
-    }
-  });
-
-  // BUSCADOR DE RUTAS
-  document.getElementById("buscarEnRutas")?.addEventListener("input", event => {
-    const term = event.target.value.trim().toLowerCase();
-
-    document.querySelectorAll(".route-list-item").forEach(button => {
-      const route = routes[button.dataset.route];
-
-      button.classList.toggle(
-        "d-none",
-        !route.name.toLowerCase().includes(term)
+  async function seleccionarRuta(id) {
+    try {
+      const boton = listaRutas.querySelector(
+        `[data-route="${id}"]`
       );
-    });
-  });
 
-  document.getElementById("busquedaListado")?.addEventListener("submit", event => {
-    event.preventDefault();
-  });
+      if (!boton) return;
 
-  // CAMBIAR ENTRE MAPA Y SATÉLITE
-  document.getElementById("capaCalles").addEventListener("click", () => {
-    map.removeLayer(satellite);
-    streets.addTo(map);
+      document.querySelectorAll(".route-list-item").forEach((item) => {
+        item.classList.remove("active");
+      });
 
-    document.getElementById("capaCalles").classList.add("active");
-    document.getElementById("capaSatelite").classList.remove("active");
-  });
+      boton.classList.add("active");
 
-  document.getElementById("capaSatelite").addEventListener("click", () => {
-    map.removeLayer(streets);
-    satellite.addTo(map);
+      tituloDetalle.textContent = "Calculando recorrido...";
+      descripcionDetalle.textContent =
+        "Consultando OpenRouteService para obtener el recorrido real.";
 
-    document.getElementById("capaSatelite").classList.add("active");
-    document.getElementById("capaCalles").classList.remove("active");
-  });
+      tipoDetalle.textContent = "Cargando...";
+      distanciaDetalle.textContent = "...";
+      desnivelDetalle.textContent = "...";
+      dificultadDetalle.textContent = "...";
 
-  // GEOLOCALIZACIÓN
-  // LIMPIAR MARCADORES DE UBICACIÓN
-  function clearUserLocation() {
-    if (userMarker) {
-      map.removeLayer(userMarker);
-      userMarker = null;
-    }
+      puntosDetalle.replaceChildren();
 
-    if (accuracyCircle) {
-      map.removeLayer(accuracyCircle);
-      accuracyCircle = null;
+      detalleRuta.classList.remove("detail-hidden");
+      panelRutas.classList.add("mobile-hidden");
+
+      // Petición al backend
+      const respuesta = await fetch(`${API_URL}/rutas/${id}`);
+
+      const datos = await respuesta.json();
+
+      // Mostrar el error devuelto por el backend
+      if (!respuesta.ok) {
+        console.error("Respuesta del servidor:", datos);
+
+        const detalle = typeof datos.detalle === "string"
+          ? datos.detalle
+          : JSON.stringify(datos.detalle || datos.error);
+
+        throw new Error(
+          detalle || `Error HTTP ${respuesta.status}`
+        );
+      }
+
+      // Eliminar recorrido anterior
+      if (capaRuta) {
+        mapa.removeLayer(capaRuta);
+      }
+
+      marcadoresPOI.clearLayers();
+
+      // Mostrar los puntos intermedios del itinerario
+      datos.puntosCoordenadas.slice(1, -1).forEach((coordenada, index) => {
+        const [lon, lat] = coordenada;
+
+        L.marker([lat, lon])
+          .addTo(marcadoresPOI)
+          .bindPopup(`<strong>${datos.puntos[index + 1]}</strong>`);
+      });
+
+      // Dibujar GeoJSON con Leaflet
+      capaRuta = L.geoJSON(datos.geojson, {
+        style: {
+          color: id === "estancos"
+            ? "#4f8060"
+            : id === "sargenta"
+              ? "#d28a43"
+              : "#6688a9",
+          weight: 5,
+          opacity: 0.9
+        }
+      }).addTo(mapa);
+
+      // Mantener el inicio obligatorio visible
+      mapa.removeLayer(marcadorInicio);
+
+      marcadorInicio = L.marker(INICIO)
+        .addTo(mapa)
+        .bindPopup(
+          "<strong>Inicio obligatorio</strong><br>Parque Tecnológico de Fuerteventura"
+        );
+
+      // Ajustar el mapa al recorrido
+      mapa.fitBounds(capaRuta.getBounds(), {
+        padding: [45, 45]
+      });
+
+      // ======================================
+      // 8. ACTUALIZAR INFORMACIÓN
+      // ======================================
+
+      tituloDetalle.textContent = datos.nombre;
+      tipoDetalle.textContent = datos.tipo;
+
+      distanciaDetalle.textContent =
+        formatearDistancia(datos.distancia);
+
+      desnivelDetalle.textContent =
+        `${datos.desnivelPositivo} m de desnivel positivo`;
+
+      dificultadDetalle.textContent = datos.dificultad;
+
+      descripcionDetalle.textContent =
+        `Recorrido circular con salida y llegada en el Parque Tecnológico de Fuerteventura. ` +
+        `Distancia calculada: ${formatearDistancia(datos.distancia)}. ` +
+        `Tiempo estimado por OpenRouteService: ${formatearTiempo(datos.duracion)}.`;
+
+      const datosBoton = boton.querySelectorAll("small");
+
+      if (datosBoton[1]) {
+        datosBoton[1].textContent =
+          `${formatearDistancia(datos.distancia)} · ${datos.desnivelPositivo} m de desnivel`;
+      }
+
+      // ======================================
+      // 9. PUNTOS DE INTERÉS
+      // ======================================
+
+      datos.puntos.forEach((punto) => {
+        const elemento = document.createElement("li");
+
+        elemento.textContent = punto;
+        puntosDetalle.appendChild(elemento);
+      });
+
+      // Marcador final
+      const coordenadas = datos.geojson.features[0].geometry.coordinates;
+      const final = coordenadas[coordenadas.length - 1];
+
+      L.marker([final[1], final[0]])
+        .addTo(marcadoresPOI)
+        .bindPopup("<strong>Final del recorrido</strong>");
+
+    } catch (error) {
+      console.error("Error mostrando ruta:", error);
+
+      tituloDetalle.textContent = "No se pudo cargar la ruta";
+      descripcionDetalle.textContent = error.message;
+
+      distanciaDetalle.textContent = "--";
+      desnivelDetalle.textContent = "--";
+      tipoDetalle.textContent = "--";
+      dificultadDetalle.textContent = "--";
     }
   }
 
-  // OBTENER UBICACIÓN DEL USUARIO (SOLO MÓVIL)
-  function getUserLocation() {
+  // ==========================================
+  // 10. EVENTOS DE SELECCIÓN DE RUTAS
+  // ==========================================
 
-    // SIN GEOLOCALIZACIÓN: SE USA EL PUNTO FIJO
+  listaRutas.addEventListener("click", (evento) => {
+    const boton = evento.target.closest("[data-route]");
+
+    if (!boton) return;
+
+    seleccionarRuta(boton.dataset.route);
+  });
+
+  // ==========================================
+  // 11. CAMBIAR CAPAS DEL MAPA
+  // ==========================================
+
+  capaCallesBtn.addEventListener("click", () => {
+    mapa.removeLayer(capaSatelite);
+    capaCalles.addTo(mapa);
+
+    capaCallesBtn.classList.add("active");
+    capaSateliteBtn.classList.remove("active");
+  });
+
+  capaSateliteBtn.addEventListener("click", () => {
+    mapa.removeLayer(capaCalles);
+    capaSatelite.addTo(mapa);
+
+    capaSateliteBtn.classList.add("active");
+    capaCallesBtn.classList.remove("active");
+  });
+
+  // ==========================================
+  // 12. GEOLOCALIZACIÓN DEL USUARIO
+  // ==========================================
+
+  function iniciarGeolocalizacion() {
+
     if (!navigator.geolocation) {
-      fitActiveRoute();
+      alert("Tu navegador no admite geolocalización.");
       return;
     }
 
-    gpsButton.disabled = true;
+    if (watchId !== null) {
+      navigator.geolocation.clearWatch(watchId);
+      watchId = null;
 
-    navigator.geolocation.getCurrentPosition(
+      if (marcadorUsuario) {
+        mapa.removeLayer(marcadorUsuario);
+        marcadorUsuario = null;
+      }
 
-      position => {
+      if (circuloUsuario) {
+        mapa.removeLayer(circuloUsuario);
+        circuloUsuario = null;
+      }
 
-        gpsButton.disabled = false;
+      return;
+    }
 
-        // SI HAN CAMBIADO A PC MIENTRAS LLEGABA LA UBICACIÓN, SE IGNORA
-        if (!isMobile.matches) {
-          return;
+    watchId = navigator.geolocation.watchPosition(
+      (posicion) => {
+        const lat = posicion.coords.latitude;
+        const lon = posicion.coords.longitude;
+        const precision = posicion.coords.accuracy;
+
+        const ubicacion = [lat, lon];
+
+        if (!marcadorUsuario) {
+          marcadorUsuario = L.circleMarker(ubicacion, {
+            radius: 8,
+            color: "#ffffff",
+            weight: 3,
+            fillColor: "#2675df",
+            fillOpacity: 1
+          }).addTo(mapa);
+
+          circuloUsuario = L.circle(ubicacion, {
+            radius: precision,
+            color: "#2675df",
+            fillOpacity: 0.12
+          }).addTo(mapa);
+
+        } else {
+          marcadorUsuario.setLatLng(ubicacion);
+          circuloUsuario.setLatLng(ubicacion);
+          circuloUsuario.setRadius(precision);
         }
 
-        const point = [
-          position.coords.latitude,
-          position.coords.longitude
-        ];
+        const distancia = mapa.distance(ubicacion, INICIO);
 
-        clearUserLocation();
+        marcadorUsuario.bindPopup(
+          `<strong>Tu ubicación</strong><br>
+          Distancia al inicio: ${formatearDistancia(distancia)}`
+        );
 
-        // SI ESTÁ LEJOS DE FUERTEVENTURA, SE USA EL PUNTO FIJO
-        if (map.distance(point, START) > MAX_DISTANCE) {
-          fitActiveRoute();
-          return;
-        }
-
-        // MARCADOR DE UBICACIÓN ACTUAL
-        userMarker = L.circleMarker(point, {
-          radius: 8,
-          color: "#fff",
-          weight: 3,
-          fillColor: "#2675d8",
-          fillOpacity: 1
-        })
-          .addTo(map)
-          .bindPopup("Estás aquí");
-
-        // RADIO DE PRECISIÓN GPS
-        accuracyCircle = L.circle(point, {
-          radius: position.coords.accuracy,
-          color: "#2675d8",
-          weight: 1,
-          fillOpacity: .08
-        }).addTo(map);
-
-        map.setView(point, 15);
+        mapa.setView(ubicacion, 15);
       },
 
-      error => {
+      (error) => {
+        console.error("Error GPS:", error);
 
-        gpsButton.disabled = false;
+        alert(
+          "No se pudo obtener tu ubicación. Comprueba los permisos del navegador y utiliza HTTPS."
+        );
 
-        clearUserLocation();
-
-        // SI FALLA EL GPS, SE MANTIENE LA VISTA SIN UBICACIÓN
-        fitActiveRoute();
-
-        if (error.code === 1) {
-          console.info("Permiso de ubicación denegado.");
-        } else {
-          console.info("No se ha podido obtener la ubicación.");
+        if (watchId !== null) {
+          navigator.geolocation.clearWatch(watchId);
+          watchId = null;
         }
       },
 
       {
         enableHighAccuracy: true,
-        timeout: 12000,
-        maximumAge: 10000
+        maximumAge: 5000,
+        timeout: 15000
       }
     );
   }
 
-  // MOSTRAR EL BOTÓN GPS Y SOLICITAR UBICACIÓN EN MÓVIL
-  function updateGeolocation() {
+  ubicacionBtn.addEventListener("click", iniciarGeolocalizacion);
 
-    if (isMobile.matches) {
+  // ==========================================
+  // 13. CONTROLES DE LOS PANELES
+  // ==========================================
 
-      gpsButton.classList.remove("d-none");
-
-      // SOLICITAR UBICACIÓN AUTOMÁTICAMENTE AL ENTRAR EN MÓVIL
-      if (!userMarker) {
-        getUserLocation();
-      }
-
-    } else {
-
-      // EN PC NO SE UTILIZA LA GEOLOCALIZACIÓN
-      gpsButton.classList.add("d-none");
-
-      if (userMarker || accuracyCircle) {
-        clearUserLocation();
-        fitActiveRoute();
-      }
-    }
-  }
-
-  // BOTÓN PARA VOLVER A CONSULTAR LA UBICACIÓN
-  gpsButton.addEventListener("click", () => {
-    if (isMobile.matches) {
-      getUserLocation();
-    }
+  cerrarLista.addEventListener("click", () => {
+    panelRutas.classList.add("mobile-hidden");
+    mostrarRutas.classList.remove("hidden");
   });
 
-  // VER RECORRIDO COMPLETO
-  document.getElementById("verRecorrido").addEventListener("click", event => {
-    event.preventDefault();
-    fitActiveRoute();
+  cerrarDetalle.addEventListener("click", () => {
+    detalleRuta.classList.add("detail-hidden");
+    panelRutas.classList.remove("mobile-hidden");
+    mostrarRutas.classList.add("hidden");
   });
 
-  // CARGAR RUTA INDICADA EN LA URL
-  const requested = new URLSearchParams(location.search).get("ruta");
+  mostrarRutas.addEventListener("click", () => {
+    panelRutas.classList.remove("mobile-hidden");
+    mostrarRutas.classList.add("hidden");
+  });
 
-  selectRoute(
-    routes[requested] ? requested : "estancos",
-    true,
-    false
+  // ==========================================
+  // 14. MOSTRAR RECORRIDO COMPLETO
+  // ==========================================
+
+  document.getElementById("verRecorrido").addEventListener(
+    "click",
+    (evento) => {
+      evento.preventDefault();
+
+      if (capaRuta) {
+        mapa.fitBounds(capaRuta.getBounds(), {
+          padding: [45, 45]
+        });
+      }
+    }
   );
 
-  // COMPROBAR EL TAMAÑO DE PANTALLA (DESPUÉS DE SELECCIONAR LA RUTA)
-  updateGeolocation();
+  // ==========================================
+  // 15. INICIALIZACIÓN
+  // ==========================================
 
-  isMobile.addEventListener("change", () => {
-    updateGeolocation();
-  });
-
-  // AJUSTAR MAPA
+  cargarRutas();
+  seleccionarRuta("estancos");
 
   setTimeout(() => {
-    map.invalidateSize();
-  }, 100);
-
-  window.addEventListener("resize", () => {
-    map.invalidateSize();
-  });
+    mapa.invalidateSize();
+  }, 200);
 
 });

@@ -2,7 +2,7 @@
 document.addEventListener("DOMContentLoaded", () => {
 
   // CONFIGURACIÓN DEL MAPA Y API
-  const API_URL = "http://localhost:3000/api";
+  const API_URL = "https://senderismo-ftv.onrender.com/api";
   const INICIO = [28.52365, -13.89290];
 
   const mapa = L.map("mapaRutas").setView(INICIO, 13);
